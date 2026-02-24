@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meus Óleos doTerra</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #faf7f2;
+    --brown: #3d2b1f;
+    --gold: #c9a84c;
+    --terracota: #c4622d;
+    --light-sage: #e8f0e9;
+    --sage-dark: #4a7050;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--cream); font-family: 'DM Sans', sans-serif; color: var(--brown); min-height: 100vh; }
+
+  header {
+    background: var(--brown);
+    padding: 36px 24px 28px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 60% 0%, #c9a84c22 0%, transparent 70%);
+  }
+  header h1 { font-family: 'Playfair Display', serif; font-size: clamp(26px,5vw,42px); color: var(--cream); letter-spacing: .02em; }
+  header h1 span { color: var(--gold); font-style: italic; }
+  header p { color: #b5a898; font-size: 13px; margin-top: 6px; font-weight: 300; letter-spacing: .08em; text-transform: uppercase; }
+
+  .search-bar { max-width: 640px; margin: 24px auto 0; padding: 0 16px; position: relative; }
+  .search-bar input {
+    width: 100%; padding: 16px 52px 16px 20px; border-radius: 50px;
+    border: 2px solid transparent; background: white;
+    font-family: 'DM Sans', sans-serif; font-size: 16px; color: var(--brown);
+    outline: none; box-shadow: 0 4px 20px #00000018; transition: border .2s;
+  }
+  .search-bar input:focus { border-color: var(--gold); }
+  .search-bar input::placeholder { color: #b5a898; }
+  .search-bar .icon { position: absolute; right: 32px; top: 50%; transform: translateY(-50%); font-size: 20px; pointer-events: none; }
+
+  .categories { display: flex; flex-wrap: wrap; gap: 8px; max-width: 900px; margin: 18px auto 0; padding: 0 16px; justify-content: center; }
+  .cat-btn {
+    background: white; border: 1.5px solid #e0d8ce; color: var(--brown);
+    padding: 7px 16px; border-radius: 50px; font-size: 13px;
+    font-family: 'DM Sans', sans-serif; cursor: pointer; transition: all .18s; font-weight: 500;
+  }
+  .cat-btn:hover, .cat-btn.active { background: var(--gold); border-color: var(--gold); color: white; }
+
+  .main { max-width: 1100px; margin: 28px auto; padding: 0 16px 60px; }
+  .results-header { font-size: 13px; color: #9a8d80; margin-bottom: 16px; letter-spacing: .05em; text-transform: uppercase; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px,1fr)); gap: 20px; }
+
+  .card {
+    background: white; border-radius: 16px; padding: 24px;
+    box-shadow: 0 2px 12px #00000009; border: 1px solid #f0ebe3;
+    transition: transform .18s, box-shadow .18s;
+    animation: fadeIn .3s ease;
+  }
+  .card:hover { transform: translateY(-3px); box-shadow: 0 8px 28px #00000014; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+
+  .card-top { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
+  .oil-bottle {
+    width: 72px; height: 72px; flex-shrink: 0;
+    border-radius: 12px; overflow: hidden; background: #f5f0ea;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .oil-bottle img { width: 100%; height: 100%; object-fit: cover; object-position: center; transition: transform .2s; }
+  .card:hover .oil-bottle img { transform: scale(1.07); }
+  .oil-bottle .emoji-fallback { font-size: 34px; line-height: 1; }
+
+  .card h2 { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700; line-height: 1.2; }
+  .card .latin { font-size: 12px; color: #9a8d80; font-style: italic; margin-top: 2px; }
+
+  .section-label {
+    font-size: 11px; text-transform: uppercase; letter-spacing: .08em;
+    color: var(--gold); font-weight: 600; margin-bottom: 8px;
+  }
+
+  /* Symptom list with per-symptom usage */
+  .symptom-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+  .symptom-row {
+    border-radius: 10px; overflow: hidden;
+    border: 1px solid #eee;
+    cursor: pointer;
+  }
+  .symptom-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 7px 12px; background: var(--light-sage);
+    transition: background .15s;
+  }
+  .symptom-header:hover { background: #d4e8d6; }
+  .symptom-header.active { background: #c5dfc8; }
+  .symptom-name { font-size: 13px; font-weight: 600; color: var(--sage-dark); }
+  .symptom-name.highlight { color: var(--terracota); }
+  .chevron { font-size: 10px; color: var(--sage-dark); transition: transform .2s; }
+  .chevron.open { transform: rotate(180deg); }
+
+  .symptom-uso {
+    display: none;
+    padding: 10px 12px;
+    background: #f9fdf9;
+    border-top: 1px solid #e0ebe1;
+  }
+  .symptom-uso.open { display: block; }
+  .uso-item { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 6px; }
+  .uso-item:last-child { margin-bottom: 0; }
+  .uso-badge {
+    font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 50px;
+    white-space: nowrap; flex-shrink: 0; margin-top: 1px;
+  }
+  .uso-badge.aromatico { background: #e8f5e9; color: #2e7d32; }
+  .uso-badge.topico    { background: #e3f2fd; color: #1565c0; }
+  .uso-badge.interno   { background: #fff3e0; color: #e65100; }
+  .uso-texto { font-size: 12px; color: #5a4e45; line-height: 1.5; }
+
+  .no-results { text-align: center; padding: 60px 0; color: #9a8d80; font-size: 16px; }
+  .no-results span { display: block; font-size: 40px; margin-bottom: 12px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Meus <span>Óleos doTerra</span></h1>
+  <p>Clique em um sintoma para ver como usar</p>
+  <div class="search-bar">
+    <input type="text" id="searchInput" placeholder="Ex: ansiedade, dor de cabeça, insônia..." oninput="render()">
+    <span class="icon">🔍</span>
+  </div>
+</header>
+
+<div class="categories" id="catBtns"></div>
+
+<div class="main">
+  <div class="results-header" id="resultsHeader"></div>
+  <div class="grid" id="grid"></div>
+  <div class="no-results" id="noResults" style="display:none">
+    <span>🌿</span>
+    Nenhum óleo encontrado.<br>Tente outro sintoma ou categoria.
+  </div>
+</div>
+
+<script>
+// Cada sintoma tem instruções específicas de uso
+// formato: { nome: "sintoma", uso: [ { modo: "aromatico|topico|interno", instrucao: "..." } ] }
+
+const oils = [
+  {
+    name: "Cheer",
+    latin: "Blend de bem-estar emocional",
+    img: "Cheer.jpg", fallback: "🌸",
+    category: "Energia & Humor",
+    symptoms: [
+      { nome: "tristeza", uso: [
+        { modo: "aromatico", instrucao: "Difunda 3–4 gotas e inale profundamente. Para alívio rápido, aplique no frasco e inale diretamente." },
+        { modo: "topico", instrucao: "Aplique 1–2 gotas no peito, sobre o coração." }
+      ]},
+      { nome: "desânimo", uso: [
+        { modo: "aromatico", instrucao: "Difunda pela manhã para começar o dia com mais energia emocional." },
+        { modo: "topico", instrucao: "Aplique nos pulsos e inspire o aroma ao longo do dia." }
+      ]},
+      { nome: "melancolia", uso: [
+        { modo: "aromatico", instrucao: "Difunda 4 gotas em ambiente fechado por 30–60 min." },
+        { modo: "topico", instrucao: "Aplique na nuca e atrás das orelhas, diluído se necessário." }
+      ]},
+      { nome: "ansiedade", uso: [
+        { modo: "aromatico", instrucao: "Inale diretamente do frasco em momentos de crise. Respire fundo 5x." },
+        { modo: "topico", instrucao: "Aplique 1–2 gotas nos pulsos e massageie suavemente." }
+      ]},
+      { nome: "estresse", uso: [
+        { modo: "aromatico", instrucao: "Difunda no ambiente de trabalho ou em casa ao fim do dia." },
+        { modo: "topico", instrucao: "Aplique na sola dos pés antes de dormir." }
+      ]},
+      { nome: "alegria", uso: [
+        { modo: "aromatico", instrucao: "Difunda junto com Wild Orange para um ambiente ainda mais alegre." }
+      ]},
+      { nome: "humor", uso: [
+        { modo: "aromatico", instrucao: "Difunda 3 gotas ao longo do dia para manter o humor elevado." },
+        { modo: "topico", instrucao: "Aplique nos pulsos como perfume natural." }
+      ]},
+      { nome: "motivação", uso: [
+        { modo: "aromatico", instrucao: "Difunda antes de atividades que exijam disposição e entusiasmo." }
+      ]},
+      { nome: "otimismo", uso: [
+        { modo: "aromatico", instrucao: "Combine com Lemon no difusor para uma sensação ainda mais positiva." }
+      ]},
+      { nome: "autocuidado", uso: [
+        { modo: "topico", instrucao: "Aplique nos pulsos como parte de um ritual diário de cuidado pessoal." }
+      ]}
+    ]
+  },
+  {
+    name: "Deep Blue",
+    latin: "Blend de alívio muscular",
+    img: "", fallback: "💙",
+    category: "Dor & Músculos",
+    symptoms: [
+      { nome: "dor muscular", uso: [
+        { modo: "topico", instrucao: "Aplique 2–3 gotas no músculo dolorido e massageie por 2 min em movimentos circulares." }
+      ]},
+      { nome: "tensão muscular", uso: [
+        { modo: "topico", instrucao: "Aplique na área tensa e cubra com um pano morno por 10–15 min para potencializar o efeito." }
+      ]},
+      { nome: "dor nas costas", uso: [
+        { modo: "topico", instrucao: "Aplique ao longo da coluna com movimentos longos. Dilua 1:1 com óleo carreador para grandes áreas." }
+      ]},
+      { nome: "dor no pescoço", uso: [
+        { modo: "topico", instrucao: "Aplique 1–2 gotas no pescoço e ombros, massageie do centro para as laterais." }
+      ]},
+      { nome: "articulações", uso: [
+        { modo: "topico", instrucao: "Aplique diretamente na articulação afetada, massageie suavemente. Repita 2–3x ao dia." }
+      ]},
+      { nome: "artrite", uso: [
+        { modo: "topico", instrucao: "Aplique diluído na articulação 2x ao dia. Combine com movimento suave após a aplicação." }
+      ]},
+      { nome: "inflamação", uso: [
+        { modo: "topico", instrucao: "Aplique na área inflamada com pressão leve. Dilua para pele sensível." }
+      ]},
+      { nome: "lesão", uso: [
+        { modo: "topico", instrucao: "Aplique ao redor da área lesionada (não diretamente em cortes abertos). Repita 3x ao dia." }
+      ]},
+      { nome: "rigidez", uso: [
+        { modo: "topico", instrucao: "Aplique antes de se movimentar pela manhã. Massageie bem até absorver." }
+      ]},
+      { nome: "contusão", uso: [
+        { modo: "topico", instrucao: "Aplique 1–2 gotas diluídas sobre a contusão 3x ao dia para aliviar desconforto." }
+      ]},
+      { nome: "cansaço físico", uso: [
+        { modo: "topico", instrucao: "Aplique nos grupos musculares usados durante o exercício e massageie por 3 min." }
+      ]},
+      { nome: "fibromialgia", uso: [
+        { modo: "topico", instrucao: "Aplique diluído nas áreas de dor, com massagem suave. Use 2x ao dia de forma consistente." }
+      ]}
+    ]
+  },
+  {
+    name: "Geranium",
+    latin: "Pelargonium graveolens",
+    img: "Geranium.jpg", fallback: "🌺",
+    category: "Saúde da Pele",
+    symptoms: [
+      { nome: "acne", uso: [
+        { modo: "topico", instrucao: "Aplique 1 gota pura diretamente na espinha com cotonete, 2x ao dia." }
+      ]},
+      { nome: "manchas", uso: [
+        { modo: "topico", instrucao: "Aplique 1 gota diluída em óleo carreador sobre a mancha, massageie e deixe agir. Use diariamente." }
+      ]},
+      { nome: "cicatrização", uso: [
+        { modo: "topico", instrucao: "Aplique 1–2 gotas diluídas sobre a cicatriz 2x ao dia para suavizar e regenerar." }
+      ]},
+      { nome: "pele", uso: [
+        { modo: "topico", instrucao: "Adicione 2 gotas ao hidratante facial diário ou aplique diluído no rosto limpo." }
+      ]},
+      { nome: "hormônios", uso: [
+        { modo: "aromatico", instrucao: "Difunda 4 gotas para auxiliar no equilíbrio emocional associado às alterações hormonais." },
+        { modo: "topico", instrucao: "Aplique 2 gotas diluídas no abdômen inferior, massageie em círculos." }
+      ]},
+      { nome: "TPM", uso: [
+        { modo: "aromatico", instrucao: "Difunda junto com Lavender para alívio da tensão pré-menstrual." },
+        { modo: "topico", instrucao: "Aplique diluído no abdômen e parte inferior das costas." }
+      ]},
+      { nome: "menopausa", uso: [
+        { modo: "aromatico", instrucao: "Difunda para aliviar oscilações de humor associadas à menopausa." },
+        { modo: "topico", instrucao: "Aplique nas plantas dos pés, pulsos e pescoço diariamente." }
+      ]},
+      { nome: "caspa", uso: [
+        { modo: "topico", instrucao: "Adicione 3–4 gotas ao shampoo e aplique no couro cabeludo, massageie por 2 min antes de enxaguar." }
+      ]},
+      { nome: "cabelo", uso: [
+        { modo: "topico", instrucao: "Adicione 2 gotas ao condicionador ou crie um sérum com óleo carreador e aplique no couro cabeludo." }
+      ]},
+      { nome: "ansiedade", uso: [
+        { modo: "aromatico", instrucao: "Difunda 4 gotas para criar um ambiente calmo e acolhedor." },
+        { modo: "topico", instrucao: "Aplique nos pulsos e inspire o aroma em momentos de tensão." }
+      ]},
+      { nome: "estresse", uso: [
+        { modo: "aromatico", instrucao: "Combine com Lavender no difusor para potencializar o alívio do estresse." }
+      ]},
+      { nome: "equilíbrio emocional", uso: [
+        { modo: "aromatico", instrucao: "Difunda 3–4 gotas ao longo do dia. Excelente para meditação." },
+        { modo: "topico", instrucao: "Aplique na sola dos pés antes de dormir." }
+      ]}
+    ]
+  },
+  {
+    name: "Lavender",
+    latin: "Lavandula angustifolia",
+    img: "Lavander.jpg", fallback: "💜",
+    category: "Relaxamento",
+    symptoms: [
+      { nome: "insônia", uso: [
+        { modo: "aromatico", instrucao: "Difunda 5 gotas no quarto 30 min antes de dormir. Aplique 1–2 gotas na fronha." },
+        { modo: "topico", instrucao: "Aplique 1–2 gotas na sola dos pés e nas têmporas antes de deitar." }
+      ]},
+      { nome: "ansiedade", uso: [
+        { modo: "aromatico", instrucao: "Inale diretamente do frasco em momentos de crise. Respire fundo 5x. Ou difunda continuamente." },
+        { modo: "topico", instrucao: "Aplique nos pulsos e massageie. Inspire o aroma dos pulsos." },
+        { modo: "interno", instrucao: "1 gota em mel ou cápsula para relaxamento mais profundo." }
+      ]},
+      { nome: "estresse", uso: [
+        { modo: "aromatico", instrucao: "Difunda 4–5 gotas ao final do dia para desacelerar. Combine com Wild Orange." },
+        { modo: "topico", instrucao: "Aplique na nuca e ombros com massagem suave." }
+      ]},
+      { nome: "tensão", uso: [
+        { modo: "topico", instrucao: "Aplique 2 gotas nos ombros e pescoço, massageie até absorver completamente." }
+      ]},
+      { nome: "irritabilidade", uso: [
+        { modo: "aromatico", instrucao: "Difunda imediatamente. Inale profundamente do frasco por 30 segundos." },
+        { modo: "topico", instrucao: "Aplique sobre o coração e nos pulsos." }
+      ]},
+      { nome: "dor de cabeça", uso: [
+        { modo: "topico", instrucao: "Aplique 1 gota em cada têmpora e na nuca. Massageie em movimentos circulares por 1 min." }
+      ]},
+      { nome: "queimadura", uso: [
+        { modo: "topico", instrucao: "Aplique puro (sem diluir) diretamente na queimadura leve. Repita a cada 30 min nas primeiras horas." }
+      ]},
+      { nome: "picada de inseto", uso: [
+        { modo: "topico", instrucao: "Aplique 1 gota pura diretamente na picada para aliviar coceira e vermelhidão. Repita se necessário." }
+      ]},
+      { nome: "pele sensível", uso: [
+        { modo: "topico", instrucao: "Dilua 1 gota em 1 colher de chá de óleo carreador e aplique na área irritada." }
+      ]},
+      { nome: "alergia de pele", uso: [
+        { modo: "topico", instrucao: "Aplique 1–2 gotas diluídas na área afetada 2–3x ao dia para acalmar a reação." }
+      ]},
+      { nome: "nervosismo", uso: [
+        { modo: "aromatico", instrucao: "Inale diretamente do frasco. Faça respirações lentas e profundas." },
+        { modo: "topico", instrucao: "Aplique na sola dos pés e nos pulsos." }
+      ]}
+    ]
+  },
+  {
+    name: "Lemon",
+    latin: "Citrus limon",
+    img: "Lemon.jpg", fallback: "🍋",
+    category: "Imunidade",
+    symptoms: [
+      { nome: "imunidade", uso: [
+        { modo: "interno", instrucao: "Adicione 1–2 gotas em um copo de água morna pela manhã, em jejum." },
+        { modo: "aromatico", instrucao: "Difunda para purificar o ar do ambiente." }
+      ]},
+      { nome: "detox", uso: [
+        { modo: "interno", instrucao: "2 gotas em 500ml de água ao longo do dia. Faça por 7–14 dias seguidos." }
+      ]},
+      { nome: "energia", uso: [
+        { modo: "aromatico", instrucao: "Difunda 4 gotas pela manhã, sozinho ou com Peppermint, para despertar e energizar." },
+        { modo: "interno", instrucao: "1 gota em água gelada para um boost de energia natural." }
+      ]},
+      { nome: "concentração", uso: [
+        { modo: "aromatico", instrucao: "Difunda durante estudo ou trabalho. Combine com Peppermint para maior foco." }
+      ]},
+      { nome: "garganta irritada", uso: [
+        { modo: "interno", instrucao: "1 gota em mel. Misture bem e engula devagar, deixando agir na garganta. Repita 3x ao dia." }
+      ]},
+      { nome: "digestão", uso: [
+        { modo: "interno", instrucao: "1 gota em água morna após as refeições para auxiliar na digestão." }
+      ]},
+      { nome: "fadiga", uso: [
+        { modo: "aromatico", instrucao: "Inale diretamente do frasco ou difunda para combater a fadiga mental e física." }
+      ]},
+      { nome: "humor", uso: [
+        { modo: "aromatico", instrucao: "Difunda junto com Wild Orange e Cheer para um ambiente extremamente positivo." }
+      ]},
+      { nome: "pele oleosa", uso: [
+        { modo: "topico", instrucao: "Misture 1 gota ao tonizante facial. Aplique com algodão. Evite sol por 12h (fotossensível)." }
+      ]},
+      { nome: "limpeza", uso: [
+        { modo: "topico", instrucao: "Adicione 2 gotas a spray de limpeza caseiro para superfícies. Excelente antisséptico natural." }
+      ]},
+      { nome: "antioxidante", uso: [
+        { modo: "interno", instrucao: "1 gota em smoothie ou suco verde diariamente para proteção antioxidante." }
+      ]}
+    ]
+  },
+  {
+    name: "Malama",
+    latin: "Blend de cuidado com a pele",
+    img: "", fallback: "✨",
+    category: "Saúde da Pele",
+    symptoms: [
+      { nome: "pele seca", uso: [
+        { modo: "topico", instrucao: "Aplique 2–3 gotas no rosto ou área seca após a limpeza. Massageie até absorver completamente." }
+      ]},
+      { nome: "hidratação", uso: [
+        { modo: "topico", instrucao: "Misture 2–3 gotas ao hidratante favorito e aplique normalmente." }
+      ]},
+      { nome: "cicatrização", uso: [
+        { modo: "topico", instrucao: "Aplique 1–2 gotas diretamente na cicatriz, massageie em movimentos circulares. Use 2x ao dia." }
+      ]},
+      { nome: "antienvelhecimento", uso: [
+        { modo: "topico", instrucao: "Aplique 2 gotas no rosto limpo, focando nas linhas de expressão. Use diariamente à noite." }
+      ]},
+      { nome: "manchas", uso: [
+        { modo: "topico", instrucao: "Aplique 1 gota pura com a ponta do dedo diretamente sobre a mancha. Use 2x ao dia por 30 dias." }
+      ]},
+      { nome: "tom de pele", uso: [
+        { modo: "topico", instrucao: "Aplique 2–3 gotas em todo o rosto como sérum, após a limpeza e antes do hidratante." }
+      ]},
+      { nome: "pele sensível", uso: [
+        { modo: "topico", instrucao: "Dilua 2 gotas em 1 colher de óleo carreador antes de aplicar. Faça o teste de patch 24h antes." }
+      ]},
+      { nome: "cuidado facial", uso: [
+        { modo: "topico", instrucao: "Use como sérum facial diário: aplique 2 gotas no rosto limpo antes do hidratante, dia e noite." }
+      ]},
+      { nome: "irritação de pele", uso: [
+        { modo: "topico", instrucao: "Aplique 1–2 gotas diluídas sobre a área irritada para acalmar. Repita 2–3x ao dia." }
+      ]}
+    ]
+  },
+  {
+    name: "Motivate",
+    latin: "Blend de motivação",
+    img: "", fallback: "🔥",
+    category: "Energia & Humor",
+    symptoms: [
+      { nome: "motivação", uso: [
+        { modo: "aromatico", instrucao: "Difunda 3–4 gotas antes de começar uma tarefa importante. Renove a cada 2h." },
+        { modo: "topico", instrucao: "Aplique nos pulsos e inspire o aroma ao iniciar o dia." }
+      ]},
+      { nome: "procrastinação", uso: [
+        { modo: "aromatico", instrucao: "Inale diretamente do frasco ao sentir resistência de começar. Depois difunda no ambiente." }
+      ]},
+      { nome: "foco", uso: [
+        { modo: "aromatico", instrucao: "Difunda durante períodos de trabalho ou estudo. Combine com Lemon para potencializar." },
+        { modo: "topico", instrucao: "Aplique nas têmporas com movimentos circulares para clareza mental." }
+      ]},
+      { nome: "concentração", uso: [
+        { modo: "aromatico", instrucao: "Diffuse during study sessions. Inhale directly when losing focus." }
+      ]},
+      { nome: "confiança", uso: [
+        { modo: "topico", instrucao: "Aplique no peito e nos pulsos antes de situações que exijam mais segurança pessoal." },
+        { modo: "aromatico", instrucao: "Difunda no ambiente antes de apresentações ou reuniões importantes." }
+      ]},
+      { nome: "criatividade", uso: [
+        { modo: "aromatico", instrucao: "Difunda no espaço criativo. Combina bem com Wild Orange para estimular novas ideias." }
+      ]},
+      { nome: "bloqueio mental", uso: [
+        { modo: "aromatico", instrucao: "Inale diretamente do frasco por 30 segundos. Faça 3 respirações profundas." }
+      ]},
+      { nome: "desânimo", uso: [
+        { modo: "aromatico", instrucao: "Difunda pela manhã junto com Wild Orange para começar o dia com mais disposição." },
+        { modo: "topico", instrucao: "Aplique no peito e sobre o coração." }
+      ]},
+      { nome: "energia", uso: [
+        { modo: "aromatico", instrucao: "Difunda junto com Peppermint para um efeito energizante poderoso." },
+        { modo: "topico", instrucao: "Aplique na sola dos pés pela manhã para energia ao longo do dia." }
+      ]},
+      { nome: "clareza mental", uso: [
+        { modo: "aromatico", instrucao: "Difunda durante tarefas que exigem raciocínio claro e tomada de decisão." },
+        { modo: "topico", instrucao: "Aplique nas têmporas e inspire profundamente." }
+      ]}
+    ]
+  },
+  {
+    name: "Peppermint",
+    latin: "Mentha piperita",
+    img: "Peppermint.jpg", fallback: "💚",
+    category: "Energia & Dor",
+    symptoms: [
+      { nome: "dor de cabeça", uso: [
+        { modo: "topico", instrucao: "Aplique 1 gota em cada têmpora e na testa (evite os olhos). Massageie suavemente por 1 min. Repita em 20 min se necessário." }
+      ]},
+      { nome: "enxaqueca", uso: [
+        { modo: "topico", instrucao: "Aplique na testa, têmporas e nuca assim que sentir os primeiros sinais. Deite em ambiente escuro." },
+        { modo: "aromatico", instrucao: "Inale suavemente do frasco para aliviar a sensibilidade à luz e náusea." }
+      ]},
+      { nome: "náusea", uso: [
+        { modo: "aromatico", instrucao: "Inale diretamente do frasco por 30 segundos. Repita a cada 5–10 min se necessário." },
+        { modo: "topico", instrucao: "Aplique 1 gota diluída no abdômen e na sola dos pés." }
+      ]},
+      { nome: "fadiga", uso: [
+        { modo: "aromatico", instrucao: "Inale diretamente para alívio imediato. Difunda no ambiente de trabalho ou estudo." },
+        { modo: "topico", instrucao: "Aplique na nuca e nos ombros para sensação de refrescamento e energia." }
+      ]},
+      { nome: "cansaço", uso: [
+        { modo: "aromatico", instrucao: "Difunda 3–4 gotas com Lemon para combater o cansaço mental." },
+        { modo: "interno", instrucao: "1 gota em água fria para um boost de energia rápido." }
+      ]},
+      { nome: "congestão nasal", uso: [
+        { modo: "aromatico", instrucao: "Inale diretamente do frasco. Ou adicione 2 gotas em um bowl de água quente e inale o vapor com uma toalha na cabeça." },
+        { modo: "topico", instrucao: "Aplique 1 gota diluída nas laterais do nariz e no peito. Evite o interior do nariz." }
+      ]},
+      { nome: "foco", uso: [
+        { modo: "aromatico", instrucao: "Difunda durante estudo ou trabalho. Inale do frasco ao perceber distração." }
+      ]},
+      { nome: "concentração", uso: [
+        { modo: "aromatico", instrucao: "Combine Peppermint com Lemon no difusor para uma fórmula poderosa de foco e concentração." }
+      ]},
+      { nome: "febre", uso: [
+        { modo: "topico", instrucao: "Aplique diluído (1:3 com óleo carreador) na sola dos pés e na nuca. O efeito refrescante ajuda a baixar a temperatura." }
+      ]},
+      { nome: "dores musculares", uso: [
+        { modo: "topico", instrucao: "Aplique 2–3 gotas no músculo dolorido e massageie por 2 min. Combine com Deep Blue para potencializar." }
+      ]},
+      { nome: "energia", uso: [
+        { modo: "aromatico", instrucao: "Inale diretamente do frasco para alívio imediato. Difunda com Wild Orange para energia e bom humor." },
+        { modo: "interno", instrucao: "1 gota em 500ml de água ao longo da manhã." }
+      ]},
+      { nome: "digestão", uso: [
+        { modo: "topico", instrucao: "Aplique 1–2 gotas diluídas no abdômen e massageie em sentido horário após as refeições." },
+        { modo: "interno", instrucao: "1 gota em água morna após a refeição ou em chá de hortelã." }
+      ]}
+    ]
+  },
+  {
+    name: "Spearmint",
+    latin: "Mentha spicata",
+    img: "", fallback: "🌿",
+    category: "Digestão",
+    symptoms: [
+      { nome: "digestão", uso: [
+        { modo: "topico", instrucao: "Aplique 1–2 gotas diluídas no abdômen e massageie suavemente em círculos após comer." },
+        { modo: "interno", instrucao: "1 gota em água morna após as refeições. Mais suave que o Peppermint." }
+      ]},
+      { nome: "náusea", uso: [
+        { modo: "aromatico", instrucao: "Inale diretamente do frasco. Ideal para crianças e pessoas com sensibilidade ao Peppermint." },
+        { modo: "topico", instrucao: "Aplique 1 gota diluída no abdômen e na sola dos pés." }
+      ]},
+      { nome: "gases", uso: [
+        { modo: "topico", instrucao: "Aplique 2 gotas diluídas no abdômen e massageie em sentido horário por 2–3 min." },
+        { modo: "interno", instrucao: "1 gota em água morna para auxiliar na eliminação de gases." }
+      ]},
+      { nome: "enjoo", uso: [
+        { modo: "aromatico", instrucao: "Inale diretamente do frasco em enjoo de viagem. Aplique no interior do pulso para cheirar durante o trajeto." }
+      ]},
+      { nome: "hálito", uso: [
+        { modo: "interno", instrucao: "1 gota em água para enxaguar a boca, ou adicione ao copo d'água para consumo." }
+      ]},
+      { nome: "foco", uso: [
+        { modo: "aromatico", instrucao: "Difunda 3–4 gotas para melhorar o foco. Mais suave que o Peppermint, ótimo para crianças." }
+      ]},
+      { nome: "energia", uso: [
+        { modo: "aromatico", instrucao: "Inale diretamente do frasco para um despertar suave. Difunda pela manhã." }
+      ]},
+      { nome: "ansiedade", uso: [
+        { modo: "aromatico", instrucao: "Difunda para criar um ambiente calmo mas ao mesmo tempo refrescante e claro." }
+      ]},
+      { nome: "dor de cabeça leve", uso: [
+        { modo: "topico", instrucao: "Aplique 1 gota diluída nas têmporas. Mais suave que o Peppermint para dores leves." }
+      ]},
+      { nome: "cansaço", uso: [
+        { modo: "aromatico", instrucao: "Inale do frasco ou difunda para aliviar o cansaço mental de forma suave." }
+      ]}
+    ]
+  },
+  {
+    name: "Tangerine",
+    latin: "Citrus reticulata",
+    img: "", fallback: "🟠",
+    category: "Energia & Humor",
+    symptoms: [
+      { nome: "alegria", uso: [
+        { modo: "aromatico", instrucao: "Difunda 4–5 gotas para criar um ambiente positivo e alegre. Combina com Cheer e Wild Orange." }
+      ]},
+      { nome: "humor", uso: [
+        { modo: "aromatico", instrucao: "Difunda ao longo do dia para manter o humor elevado. Ótimo em ambientes compartilhados." }
+      ]},
+      { nome: "ansiedade", uso: [
+        { modo: "aromatico", instrucao: "Difunda para aliviar a ansiedade de forma suave e agradável." },
+        { modo: "topico", instrucao: "Aplique nos pulsos. Evite sol por 12h (fotossensível)." }
+      ]},
+      { nome: "estresse", uso: [
+        { modo: "aromatico", instrucao: "Combine com Lavender no difusor: 3 gotas de Tangerine + 2 de Lavender para um efeito calmante e alegre." }
+      ]},
+      { nome: "energia", uso: [
+        { modo: "aromatico", instrucao: "Difunda pela manhã para começar o dia com mais leveza e disposição." },
+        { modo: "interno", instrucao: "1 gota em água ou suco pela manhã." }
+      ]},
+      { nome: "digestão", uso: [
+        { modo: "interno", instrucao: "1 gota em água morna após as refeições para auxiliar a digestão." }
+      ]},
+      { nome: "imunidade", uso: [
+        { modo: "interno", instrucao: "1 gota em água ou suco de laranja diariamente para suporte imunológico." }
+      ]},
+      { nome: "insônia leve", uso: [
+        { modo: "aromatico", instrucao: "Difunda com Lavender à noite: 2 gotas de Tangerine + 3 de Lavender para relaxamento suave." }
+      ]},
+      { nome: "nervosismo", uso: [
+        { modo: "aromatico", instrucao: "Inale diretamente do frasco ou difunda para acalmar o nervosismo rapidamente." }
+      ]},
+      { nome: "apetite", uso: [
+        { modo: "aromatico", instrucao: "Difunda antes das refeições para estimular o apetite de forma natural." }
+      ]},
+      { nome: "criatividade", uso: [
+        { modo: "aromatico", instrucao: "Combine com Wild Orange e Motivate no difusor para um blend criativo e energizante." }
+      ]}
+    ]
+  },
+  {
+    name: "TerraShield",
+    latin: "Blend repelente natural",
+    img: "", fallback: "🛡️",
+    category: "Proteção",
+    symptoms: [
+      { nome: "repelente", uso: [
+        { modo: "topico", instrucao: "Dilua 1:1 com óleo carreador e aplique nos braços, pernas e pescoço antes de sair. Reaplique a cada 2–3h." },
+        { modo: "aromatico", instrucao: "Difunda ao ar livre ou em ambientes abertos para criar uma barreira aromática contra insetos." }
+      ]},
+      { nome: "mosquito", uso: [
+        { modo: "topico", instrucao: "Aplique diluído em todas as áreas expostas da pele antes de atividades ao ar livre." }
+      ]},
+      { nome: "pernilongo", uso: [
+        { modo: "topico", instrucao: "Aplique diluído nas tornozelos, pulsos e pescoço — áreas preferidas dos pernilongos." },
+        { modo: "aromatico", instrucao: "Difunda no quarto antes de dormir para manter os pernilongos afastados." }
+      ]},
+      { nome: "insetos", uso: [
+        { modo: "topico", instrucao: "Aplique diluído em toda a pele exposta. Pode borrifar em roupas também." },
+        { modo: "aromatico", instrucao: "Use um difusor portátil ao ar livre para proteger a área ao redor." }
+      ]},
+      { nome: "proteção ao ar livre", uso: [
+        { modo: "topico", instrucao: "Aplique diluído antes de sair. Reaplique após suor intenso ou contato com água." }
+      ]},
+      { nome: "camping", uso: [
+        { modo: "aromatico", instrucao: "Borrifar ao redor do espaço de acampamento e difundir na barraca se possível." },
+        { modo: "topico", instrucao: "Aplique generosamente em toda a pele exposta antes de atividades na natureza." }
+      ]},
+      { nome: "pele", uso: [
+        { modo: "topico", instrucao: "Sempre diluir antes de aplicar: 1 gota para cada 1 colher de chá de óleo carreador." }
+      ]}
+    ]
+  },
+  {
+    name: "Wild Orange",
+    latin: "Citrus sinensis",
+    img: "Wild_Orange.jpg", fallback: "🍊",
+    category: "Energia & Humor",
+    symptoms: [
+      { nome: "energia", uso: [
+        { modo: "aromatico", instrucao: "Difunda 4–5 gotas pela manhã, sozinho ou com Peppermint. Inale diretamente do frasco para alívio imediato." },
+        { modo: "interno", instrucao: "1 gota em água ou suco pela manhã para energia natural." }
+      ]},
+      { nome: "humor", uso: [
+        { modo: "aromatico", instrucao: "Difunda ao longo do dia. Combina com Cheer e Lemon para um ambiente de muito bom humor." }
+      ]},
+      { nome: "motivação", uso: [
+        { modo: "aromatico", instrucao: "Difunda com Motivate: 2 gotas de cada para um blend poderoso de energia e foco." }
+      ]},
+      { nome: "ansiedade", uso: [
+        { modo: "aromatico", instrucao: "Inale diretamente do frasco em momentos de ansiedade. O aroma cítrico tem efeito imediato no humor." },
+        { modo: "topico", instrucao: "Aplique nos pulsos. Evite sol por 12h após uso tópico." }
+      ]},
+      { nome: "estresse", uso: [
+        { modo: "aromatico", instrucao: "Combine com Lavender: 3 gotas de Wild Orange + 2 de Lavender para aliviar o estresse sem perder a energia." }
+      ]},
+      { nome: "criatividade", uso: [
+        { modo: "aromatico", instrucao: "Difunda em ambientes criativos junto com Motivate para estimular novas ideias." }
+      ]},
+      { nome: "alegria", uso: [
+        { modo: "aromatico", instrucao: "Difunda 5 gotas para transformar imediatamente o clima do ambiente." }
+      ]},
+      { nome: "fadiga", uso: [
+        { modo: "aromatico", instrucao: "Combine com Peppermint no difusor para combater a fadiga física e mental." }
+      ]},
+      { nome: "foco", uso: [
+        { modo: "aromatico", instrucao: "Difunda com Lemon: 2 gotas de cada para um blend claro e focado." }
+      ]},
+      { nome: "imunidade", uso: [
+        { modo: "interno", instrucao: "1 gota em água ou suco diariamente para suporte antioxidante e imunológico." }
+      ]},
+      { nome: "digestão", uso: [
+        { modo: "interno", instrucao: "1 gota em água morna após as refeições para auxiliar na digestão." }
+      ]},
+      { nome: "cansaço", uso: [
+        { modo: "aromatico", instrucao: "Inale do frasco sempre que sentir cansaço. Difunda para manter a energia no ambiente." }
+      ]}
+    ]
+  },
+  {
+    name: "ZenGest",
+    latin: "DigestZen – Blend digestivo",
+    img: "", fallback: "🤎",
+    category: "Digestão",
+    symptoms: [
+      { nome: "digestão", uso: [
+        { modo: "topico", instrucao: "Aplique 2–3 gotas no abdômen após a refeição e massageie em sentido horário por 2 min." },
+        { modo: "interno", instrucao: "1 gota em um copo de água morna após as refeições para auxiliar a digestão." }
+      ]},
+      { nome: "gases", uso: [
+        { modo: "topico", instrucao: "Aplique 2–3 gotas no abdômen e massageie com pressão suave em sentido horário até aliviar." },
+        { modo: "interno", instrucao: "1 gota em água morna para dissolução de gases internamente." }
+      ]},
+      { nome: "cólica", uso: [
+        { modo: "topico", instrucao: "Aplique 2 gotas diluídas no abdômen e massageie com pressão moderada em movimentos circulares." }
+      ]},
+      { nome: "inchaço", uso: [
+        { modo: "topico", instrucao: "Aplique 2–3 gotas no abdômen após comer e massageie até absorver. Evite alimentos que causam inchaço." }
+      ]},
+      { nome: "indigestão", uso: [
+        { modo: "topico", instrucao: "Aplique no abdômen imediatamente ao sentir o desconforto. Massageie por 3 min." },
+        { modo: "interno", instrucao: "1 gota em água morna." }
+      ]},
+      { nome: "azia", uso: [
+        { modo: "interno", instrucao: "1 gota em cápsula ou em água morna antes ou após a refeição." },
+        { modo: "topico", instrucao: "Aplique diluído no plexo solar (área central do peito/abdômen superior)." }
+      ]},
+      { nome: "náusea", uso: [
+        { modo: "aromatico", instrucao: "Inale diretamente do frasco por 30 segundos. Repita conforme necessário." },
+        { modo: "topico", instrucao: "Aplique 1 gota diluída no pulso e inale o aroma." }
+      ]},
+      { nome: "constipação", uso: [
+        { modo: "topico", instrucao: "Aplique 2–3 gotas no abdômen inferior e massageie em sentido horário com pressão moderada por 5 min." }
+      ]},
+      { nome: "diarreia", uso: [
+        { modo: "topico", instrucao: "Aplique 2 gotas diluídas no abdômen e massageie suavemente. Ajuda a acalmar os espasmos intestinais." }
+      ]},
+      { nome: "enjoo", uso: [
+        { modo: "aromatico", instrucao: "Inale diretamente do frasco. Ideal para enjoo de viagem — aplique no interior do pulso para cheirar durante o trajeto." }
+      ]},
+      { nome: "estômago", uso: [
+        { modo: "topico", instrucao: "Aplique 2 gotas diluídas no abdômen para qualquer desconforto estomacal geral." },
+        { modo: "interno", instrucao: "1 gota em água morna para uso interno preventivo após refeições pesadas." }
+      ]},
+      { nome: "desconforto abdominal", uso: [
+        { modo: "topico", instrucao: "Aplique no abdômen inteiro, massageie em círculos amplos por 3–5 min." }
+      ]}
+    ]
+  }
+];
+
+const categories = ["Todas", ...new Set(oils.map(o => o.category))];
+let activeCategory = "Todas";
+
+function buildCats() {
+  const container = document.getElementById('catBtns');
+  categories.forEach(cat => {
+    const btn = document.createElement('button');
+    btn.className = 'cat-btn' + (cat === activeCategory ? ' active' : '');
+    btn.textContent = cat;
+    btn.onclick = () => {
+      activeCategory = cat;
+      document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      render();
+    };
+    container.appendChild(btn);
+  });
+}
+
+function makeBottle(oil) {
+  if (oil.img) {
+    return `<div class="oil-bottle">
+      <img src="${oil.img}" alt="${oil.name}"
+        onerror="this.parentElement.innerHTML='<span class=\\'emoji-fallback\\'>${oil.fallback}</span>'">
+    </div>`;
+  }
+  return `<div class="oil-bottle"><span class="emoji-fallback">${oil.fallback}</span></div>`;
+}
+
+const modoConfig = {
+  aromatico: { label: "🌬️ Aromático", cls: "aromatico" },
+  topico:    { label: "🖐️ Tópico",    cls: "topico" },
+  interno:   { label: "💧 Interno",   cls: "interno" }
+};
+
+let openSymptomId = null;
+
+function toggleSymptom(id) {
+  const body = document.getElementById('uso-' + id);
+  const chevron = document.getElementById('chev-' + id);
+  const header = document.getElementById('hdr-' + id);
+  if (!body) return;
+  const isOpen = body.classList.contains('open');
+  // close all
+  document.querySelectorAll('.symptom-uso').forEach(el => el.classList.remove('open'));
+  document.querySelectorAll('.chevron').forEach(el => { el.classList.remove('open'); el.textContent = '▼'; });
+  document.querySelectorAll('.symptom-header').forEach(el => el.classList.remove('active'));
+  if (!isOpen) {
+    body.classList.add('open');
+    chevron.classList.add('open');
+    chevron.textContent = '▲';
+    header.classList.add('active');
+  }
+}
+
+function makeSymptomHtml(s, idx, oilIdx, query) {
+  const id = `${oilIdx}-${idx}`;
+  const isMatch = query && s.nome.toLowerCase().includes(query);
+  const usoHtml = s.uso.map(u => {
+    const cfg = modoConfig[u.modo];
+    return `<div class="uso-item">
+      <span class="uso-badge ${u.modo}">${cfg.label}</span>
+      <span class="uso-texto">${u.instrucao}</span>
+    </div>`;
+  }).join('');
+
+  return `
+    <div class="symptom-row">
+      <div class="symptom-header" id="hdr-${id}" onclick="toggleSymptom('${id}')">
+        <span class="symptom-name${isMatch ? ' highlight' : ''}">${s.nome}</span>
+        <span class="chevron" id="chev-${id}">▼</span>
+      </div>
+      <div class="symptom-uso" id="uso-${id}">
+        ${usoHtml}
+      </div>
+    </div>`;
+}
+
+function render() {
+  const query = document.getElementById('searchInput').value.toLowerCase().trim();
+  let filtered = oils.map((oil, oilIdx) => ({ oil, oilIdx }));
+
+  if (activeCategory !== "Todas") {
+    filtered = filtered.filter(({ oil }) => oil.category === activeCategory);
+  }
+  if (query) {
+    filtered = filtered.filter(({ oil }) =>
+      oil.name.toLowerCase().includes(query) ||
+      oil.symptoms.some(s => s.nome.toLowerCase().includes(query)) ||
+      oil.category.toLowerCase().includes(query)
+    );
+  }
+
+  const grid = document.getElementById('grid');
+  const noResults = document.getElementById('noResults');
+  document.getElementById('resultsHeader').textContent =
+    `${filtered.length} óleo${filtered.length !== 1 ? 's' : ''} encontrado${filtered.length !== 1 ? 's' : ''}`;
+
+  grid.innerHTML = '';
+  if (filtered.length === 0) { noResults.style.display = 'block'; return; }
+  noResults.style.display = 'none';
+
+  filtered.forEach(({ oil, oilIdx }) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+
+    // if searching, auto-open matched symptom
+    let symptomsToShow = oil.symptoms;
+    let autoOpen = null;
+    if (query) {
+      const matchIdx = oil.symptoms.findIndex(s => s.nome.toLowerCase().includes(query));
+      if (matchIdx >= 0) autoOpen = `${oilIdx}-${matchIdx}`;
+    }
+
+    const symptomsHtml = symptomsToShow.map((s, idx) =>
+      makeSymptomHtml(s, idx, oilIdx, query)
+    ).join('');
+
+    card.innerHTML = `
+      <div class="card-top">
+        ${makeBottle(oil)}
+        <div>
+          <h2>${oil.name}</h2>
+          <div class="latin">${oil.latin}</div>
+        </div>
+      </div>
+      <div class="section-label">Sintomas — clique para ver como usar</div>
+      <div class="symptom-list">${symptomsHtml}</div>
+    `;
+    grid.appendChild(card);
+
+    // auto-open matched symptom after render
+    if (autoOpen) {
+      setTimeout(() => toggleSymptom(autoOpen), 10);
+    }
+  });
+}
+
+buildCats();
+render();
+</script>
+</body>
+</html>
