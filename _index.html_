@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meus Óleos doTERRA</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .search-box {
+            margin-bottom: 30px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .search-box input {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1em;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .search-box button {
+            padding: 12px 30px;
+            background: white;
+            color: #667eea;
+            border: none;
+            border-radius: 25px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: transform 0.2s;
+        }
+
+        .search-box button:hover {
+            transform: translateY(-2px);
+        }
+
+        .add-oil-form {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+
+        .add-oil-form h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-family: inherit;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-group button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .form-group button:hover {
+            transform: translateY(-2px);
+        }
+
+        .oils-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .oil-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .oil-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.15);
+        }
+
+        .oil-image {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 3em;
+            overflow: hidden;
+        }
+
+        .oil-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .oil-info {
+            padding: 20px;
+        }
+
+        .oil-info h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .oil-info p {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .oil-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .oil-actions button {
+            flex: 1;
+            padding: 8px 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+
+        .edit-btn {
+            background: #667eea;
+            color: white;
+        }
+
+        .delete-btn {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .oil-actions button:hover {
+            transform: translateY(-2px);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: white;
+        }
+
+        .empty-state p {
+            font-size: 1.2em;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8em;
+            }
+
+            .search-box {
+                flex-direction: column;
+            }
+
+            .oils-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌿 Meus Óleos doTERRA</h1>
+            <p>Gerencie e pesquise seus óleos essenciais</p>
+        </header>
+
+        <div class="search-box">
+            <input 
+                type="text" 
+                id="searchInput" 
+                placeholder="Pesquise um óleo..."
+            >
+            <button onclick="searchOils()">🔍 Pesquisar</button>
+        </div>
+
+        <div class="add-oil-form">
+            <h2>➕ Adicionar Novo Óleo</h2>
+            <form id="addOilForm">
+                <div class="form-group">
+                    <label for="oilName">Nome do Óleo:</label>
+                    <input 
+                        type="text" 
+                        id="oilName" 
+                        placeholder="Ex: Lavender" 
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="oilInfo">Informações:</label>
+                    <textarea 
+                        id="oilInfo" 
+                        placeholder="Descreva os benefícios, usos, etc..."
+                        required
+                    ></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="oilImage">URL da Imagem:</label>
+                    <input 
+                        type="url" 
+                        id="oilImage" 
+                        placeholder="https://exemplo.com/imagem.jpg"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <button type="submit">Adicionar Óleo</button>
+                </div>
+            </form>
+        </div>
+
+        <div id="oilsContainer" class="oils-grid"></div>
+    </div>
+
+    <script>
+        // Carrega dados do LocalStorage
+        function loadOils() {
+            const oils = JSON.parse(localStorage.getItem('dotterraOils')) || [];
+            displayOils(oils);
+        }
+
+        // Exibe os óleos
+        function displayOils(oils) {
+            const container = document.getElementById('oilsContainer');
+            
+            if (oils.length === 0) {
+                container.innerHTML = '<div class="empty-state"><p>Nenhum óleo adicionado ainda. Comece adicionando um! 🌿</p></div>';
+                return;
+            }
+
+            container.innerHTML = oils.map((oil, index) => `
+                <div class="oil-card">
+                    <div class="oil-image">
+                        ${oil.image ? `<img src="${oil.image}" alt="${oil.name}">` : '🧴'}
+                    </div>
+                    <div class="oil-info">
+                        <h3>${oil.name}</h3>
+                        <p>${oil.info}</p>
+                        <div class="oil-actions">
+                            <button class="edit-btn" onclick="editOil(${index})">✏️ Editar</button>
+                            <button class="delete-btn" onclick="deleteOil(${index})">🗑️ Deletar</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Adiciona novo óleo
+        document.getElementById('addOilForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const name = document.getElementById('oilName').value;
+            const info = document.getElementById('oilInfo').value;
+            const image = document.getElementById('oilImage').value;
+
+            const oils = JSON.parse(localStorage.getItem('dotterraOils')) || [];
+            oils.push({ name, info, image });
+
+            localStorage.setItem('dotterraOils', JSON.stringify(oils));
+
+            this.reset();
+            loadOils();
+            alert('✅ Óleo adicionado com sucesso!');
+        });
+
+        // Pesquisa óleos
+        function searchOils() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const oils = JSON.parse(localStorage.getItem('dotterraOils')) || [];
+
+            const filtered = oils.filter(oil => 
+                oil.name.toLowerCase().includes(searchTerm) ||
+                oil.info.toLowerCase().includes(searchTerm)
+            );
+
+            displayOils(filtered);
+        }
+
+        // Permite pesquisa ao digitar
+        document.getElementById('searchInput').addEventListener('keyup', searchOils);
+
+        // Deleta óleo
+        function deleteOil(index) {
+            if (confirm('Tem certeza que deseja deletar este óleo?')) {
+                const oils = JSON.parse(localStorage.getItem('dotterraOils')) || [];
+                oils.splice(index, 1);
+                localStorage.setItem('dotterraOils', JSON.stringify(oils));
+                loadOils();
+            }
+        }
+
+        // Edita óleo
+        function editOil(index) {
+            const oils = JSON.parse(localStorage.getItem('dotterraOils')) || [];
+            const oil = oils[index];
+
+            document.getElementById('oilName').value = oil.name;
+            document.getElementById('oilInfo').value = oil.info;
+            document.getElementById('oilImage').value = oil.image || '';
+
+            deleteOil(index);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Carrega óleos ao abrir a página
+        loadOils();
+    </script>
+</body>
+</html>
